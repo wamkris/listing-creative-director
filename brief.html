@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sample brief / Listing Creative Director</title><meta name="description" content="Listing Creative Director writes the brief your designer builds from: image by image and module by module, from your reviews, your rivals and the rules."><link rel="preload" href="fonts/InstrumentSerif-normal-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap"><a class="logo" href="index.html"><div class="mk"></div><span>Listing Creative Director</span></a><nav class="nav"><a href="index.html#pains">The problem</a><a href="check.html">ASIN check</a><a href="brief.html?p=towel">Sample brief</a><a href="index.html#pricing">Pricing</a><a class="btn solid" href="index.html#order">Order a brief</a></nav></div></header>
+<main class="light">
+<div class="bp-head"><div class="wrap"><div class="eyebrow"><b>Sample brief page</b> / <span id="bpMeta"></span></div><h1 id="bpTitle" style="margin:22px 0 26px"></h1><div class="picker light" id="bpPick"></div><div style="margin-top:22px"><span class="demo-tag" style="color:var(--ink)">Sample brief built from public pages, 13 Dec 2026</span></div></div></div>
+<div class="wrap bp-grid">
+ <nav class="bp-nav"><a href="#overview">Overview</a><a href="#diagnosis">Diagnosis</a><a href="#cards-s">Image cards</a><a href="#aplus-s">A+ plan</a><a href="#claims-s">Claims check</a><a href="#rules-s">Design rules</a><a href="#tests-s">Next tests</a><a href="#history">Test history</a><a id="pdfLink" href="#">Download PDF</a></nav>
+ <div>
+  <div class="bp-sec" id="overview"><h2>Overview</h2><p class="position" id="bpPos" style="color:var(--ink);max-width:820px;margin:18px 0 30px"></p><div class="facts" id="bpFacts"></div></div>
+  <div class="bp-sec" id="diagnosis"><h2>Diagnosis</h2><p class="lede">What's weak next to the rivals, and the worries buyers raise most.</p><div class="diag light" id="bpDiag" style="margin-top:0"></div></div>
+  <div class="bp-sec" id="cards-s"><h2>Image cards</h2><p class="lede">Eight cards, one per image. Tap one to open the full card.</p><div class="cards" id="bpCards"></div><div class="drawer" id="bpDrawer"></div></div>
+  <div class="bp-sec" id="aplus-s"><h2>A+ plan</h2><p class="lede" id="bpAplusLede"></p><div id="bpAplus"></div></div>
+  <div class="bp-sec" id="claims-s"><h2>Claims check</h2><p class="lede">What the label supports, and what we took out before it reached the designer.</p><div class="rules-grid" style="grid-template-columns:1fr 1fr"><div id="bpClaims" style="display:contents"></div></div></div>
+  <div class="bp-sec" id="rules-s"><h2>Design rules</h2><p class="lede">Rules your designer follows on every image.</p><ol class="ruleslist" id="bpRules"></ol></div>
+  <div class="bp-sec" id="tests-s"><h2>Next tests</h2><p class="lede">Ranked. Run the first, log the result, then move down the list.</p><div class="tests" id="bpTests"></div></div>
+  <div class="bp-sec" id="history"><h2>Test history</h2><p class="lede">Every test you run is logged here with what changed, the result and the next angle. You get a reminder when a test has run long enough to judge, or when reviews or rivals change.</p>
+   <div class="rules-grid" style="grid-template-columns:1.2fr .8fr"><div class="box"><ul class="timeline" id="bpHist"></ul></div><div><div class="nudge"><b>Reminder</b><span id="bpNudge"></span></div><p class="fine" style="margin-top:10px">Example reminder. Nothing has been tested on this sample yet.</p></div></div></div>
+  <div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap"><div class="serif" style="font-size:32px;line-height:1.1">Want this for your product?</div><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="check.html">Try the ASIN check</a><a class="btn solid" href="index.html#pricing">Order from $49</a></div></div>
+ </div>
+</div>
+</main>
+<footer><div class="wrap"><div><div class="logo" style="margin-bottom:14px"><div class="mk"></div><span>Listing Creative Director</span></div>Image briefs and A+ briefs for Amazon sellers, teams and agencies.<br>Contact: REPLACE_CONTACT_EMAIL</div><div style="max-width:460px">Not affiliated with Amazon. Amazon and A+ are trademarks of Amazon.com, Inc. Sample briefs and demo data come from public listing pages read on 13 Dec 2026. Briefs are guidance for creative work and do not guarantee approval or sales.</div></div></footer><script src="data.js"></script><script src="app.js"></script><script>(function(){const D=LCD,q=s=>document.querySelector(s);
+const render=k=>{const p=D[k];history.replaceState(null,'','?p='+k);document.title=p.short+' / sample brief / Listing Creative Director';
+q('#bpMeta').textContent=p.cat+' / '+p.asin;q('#bpTitle').textContent=p.short;q('#bpPos').textContent=p.position;q('#pdfLink').href=p.pdf;
+q('#bpFacts').innerHTML='<div><b>8</b><span>image cards</span></div><div><b>'+p.aplus.modules.length+'</b><span>A+ modules</span></div><div><b>'+p.kept.length+' / '+p.dropped.length+'</b><span>claims kept / dropped</span></div><div><b>3</b><span>ranked next tests</span></div>';
+LCDdiag(q('#bpDiag'),k);LCDcards(q('#bpCards'),q('#bpDrawer'),k);LCDaplus(q('#bpAplus'),k);LCDclaims(q('#bpClaims'),k);LCDtests(q('#bpTests'),k);
+q('#bpAplusLede').textContent=p.aplus.mode=='plan'?'No A+ on the listing today, so this is a full module plan. Pick a module to compare.':'The listing has A+ today, so this is a change list. Pick a module to compare now and planned.';
+q('#bpRules').innerHTML=p.rules.concat(p.aplus.rules).map(r=>'<li>'+r.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</li>').join('');
+q('#bpHist').innerHTML='<li><b>13 DEC 2026</b>Brief v1 written from public pages.</li>'+p.tests.map((t,i)=>'<li class="wait"><b>TEST '+(i+1)+' / NOT STARTED</b>'+t[0]+'</li>').join('');
+q('#bpNudge').textContent='Test 1 ('+p.tests[0][0]+') has run long enough to judge. Log the result and see the next angle.';
+[...document.querySelectorAll('#bpPick .pick')].forEach(b=>b.classList.toggle('on',b.dataset.k==k))};
+const k0=(new URLSearchParams(location.search).get('p'))||'towel';LCDpickers(q('#bpPick'),D[k0]?k0:'towel',render);render(D[k0]?k0:'towel')})();</script></body></html>
