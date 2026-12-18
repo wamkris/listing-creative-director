@@ -26,7 +26,7 @@ p{text-wrap:pretty}button,input,select{font:inherit;letter-spacing:inherit;color
 /* header */
 header.site{position:sticky;top:0;z-index:20;background:#ffffffd9;backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid var(--line)}
 header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
-.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.028em;white-space:nowrap}svg.mark{width:24px;height:24px;flex:none}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.028em;white-space:nowrap}.brand span span{font-weight:500}svg.mark{width:24px;height:24px;flex:none}svg.mark rect{fill:var(--accent)}
 #menu{display:flex;align-items:center;gap:30px;font-size:15px;font-weight:500}#menu a:not(.btn){text-decoration:none;padding:8px 0;color:var(--soft);transition:color .2s}#menu a:not(.btn):hover,#menu a[aria-current]{color:var(--ink)}#menu a[aria-current]{font-weight:600}
 .menu-btn{display:none;min-height:42px;padding:8px 16px;border:1px solid #d9d9dd;border-radius:10px;background:#fff;font-weight:600;font-size:15px}
 
