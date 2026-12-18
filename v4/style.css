@@ -145,11 +145,11 @@ footer.site{background:var(--ink);color:#fff;padding:32px 0 40px;font-size:15px}
 /* motion: one curve everywhere. Nothing is hidden by CSS alone: app.js adds .rv to blocks it is about to reveal, so without JS the page is simply still */
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes grow{from{transform:scaleX(0)}}
 @keyframes enter{from{opacity:0;transform:translateY(18px)}}@keyframes enter-board{from{opacity:0;transform:translateY(24px) scale(.985)}}
-@keyframes mark-l{from{opacity:0;transform:translate(-4px,4px)}}@keyframes mark-t{from{opacity:0;transform:translate(6px,-6px) scale(.6)}60%{opacity:1}}
+@keyframes mark-l{from{opacity:0;transform:translate(-4px,4px)}}@keyframes mark-t{from{opacity:0;transform:translate(6px,-6px) scale(.6)}60%{opacity:1}}@keyframes mark-l-loop{0%,55%,100%{transform:translate(0,0)}26%{transform:translate(-1px,1px)}}@keyframes mark-t-loop{0%,55%,100%{transform:translate(0,0) scale(1);filter:none}26%{transform:translate(1.6px,-1.6px) scale(1.08);filter:drop-shadow(-1px 2px 2px #1d4ed855)}}
 @keyframes halo{from{opacity:0;transform:scale(1.2);box-shadow:0 0 0 2px var(--accent)}55%{opacity:1;transform:none;box-shadow:0 0 0 3px #1d4ed88c}}@keyframes ring{from{box-shadow:inset 0 0 0 1px #0a0a0b14}}
 @keyframes pop{from{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.1)}}
 /* logo: the crop corner slides in from its corner, then the tile drops into the frame */
-.js header.site .mark path{animation:mark-l .6s var(--ease) backwards}.js header.site .mark rect{animation:mark-t .7s var(--ease) .14s backwards}
+.js header.site .mark path{animation:mark-l .6s var(--ease) backwards,mark-l-loop 3.6s var(--ease) .9s infinite}.js header.site .mark rect{animation:mark-t .7s var(--ease) .14s backwards,mark-t-loop 3.6s var(--ease) .9s infinite}.js footer.site .mark path{animation:mark-l-loop 3.6s var(--ease) infinite}.js footer.site .mark rect{animation:mark-t-loop 3.6s var(--ease) infinite}.brand:hover svg.mark path,.brand:hover svg.mark rect{animation-play-state:paused}
 /* hero: eyebrow, headline lines, subhead, buttons, then the board and its eight frames */
 .js .pitch>:not(h1),.js .pitch h1 span{animation:enter .5s var(--ease) backwards}.js .pitch h1 span{animation-delay:.05s}.js .pitch h1 .ln{animation-delay:.1s}.js .pitch .lede{animation-delay:.15s}.js .pitch .cta{animation-delay:.2s}
 .js .stage{animation:enter-board .5s var(--ease) .22s backwards}.js .stage:not(.live) .wall li{animation:enter .42s var(--ease) calc(.26s + var(--i,0)*.018s) backwards}
