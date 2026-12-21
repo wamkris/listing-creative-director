@@ -32,14 +32,13 @@
 <p class="total" aria-live="polite"><b data-total></b><span data-rate></span></p></div></div>
 <label class="field" data-field="asin"><span data-asin-label>ASIN or Amazon URL</span><textarea name="asin" rows="1" required autocomplete="off" spellcheck="false" placeholder="B0XXXXXXXX"></textarea><small data-asin-hint hidden>Send the rest later if you like.</small><p class="err" hidden></p></label>
 <label class="field" data-field="email"><span>Email</span><input name="email" type="email" required autocomplete="email" placeholder="you@yourbrand.com"><p class="err" hidden></p></label>
+<p class="err form-err" data-form-err role="alert" hidden></p>
 <button class="btn" type="submit" data-submit>Request my free check</button>
 <p class="fine">No card. No Seller Central login. <a href="privacy.html">Privacy</a></p>
 </form>
 <div class="done" data-done hidden tabindex="-1">
-<p class="kicker" data-done-kicker>Ready to send</p><h2 data-done-title>Your request is ready.</h2><p data-done-text></p>
-<pre data-summary></pre>
-<div class="cta"><button class="btn" type="button" data-copy>Copy request</button><a class="btn line" data-mail hidden>Open in email</a><a class="btn line" data-pay hidden>Go to payment</a><button class="btn ghost" type="button" data-edit>Edit</button></div>
-<p class="fine" role="status" data-copied></p>
+<p class="kicker" data-done-kicker>Sent</p><h2 data-done-title>We have your request.</h2><p data-done-text></p>
+<div class="cta"><a class="btn" data-pay hidden>Proceed to payment</a><button class="btn ghost" type="button" data-edit>Send another</button></div>
 </div>
 </div>
 </div></section>
@@ -51,7 +50,7 @@
 </div>
 <p class="legal">Not affiliated with Amazon. Frames are illustrations. Sales are not guaranteed.</p>
 </div></footer>
-<script>window.LCD={"endpoint":"","email":"","pack":{"min":5,"each":85,"pay":""},"plans":{"bundle":{"name":"Full Listing Brief","price":99,"pay":""},"stack":{"name":"Image Stack Brief","price":49,"pay":""},"aplus":{"name":"A+ Content Brief","price":69,"pay":""}}}</script>
+<script>window.LCD={"api":"https://lcd-api-production.up.railway.app","endpoint":"","email":"","pack":{"min":5,"each":85,"pay":""},"plans":{"bundle":{"name":"Full Listing Brief","price":99,"pay":""},"stack":{"name":"Image Stack Brief","price":49,"pay":""},"aplus":{"name":"A+ Content Brief","price":69,"pay":""}}}</script>
 <script src="app.js" defer></script>
 </body>
 </html>

@@ -55,8 +55,8 @@
       asinIn.placeholder = many ? 'B0XXXXXXXX\nB0XXXXXXXX' : 'B0XXXXXXXX';
       $('[data-asin-hint]', form).hidden = !many;
       $('[data-plan-name]').textContent = p ? p.name : 'Free listing check';
-      $('[data-plan-text]').textContent = p ? sum() + '. No payment on this page.' : 'The top problem and one finished image card. By email.';
-      submit.textContent = p ? 'Send my order request' : 'Request my free check';
+      $('[data-plan-text]').textContent = p ? sum() + '. Pay securely on the next page.' : 'The top problem and one finished image card. By email.';
+      submit.textContent = p ? 'Continue to payment' : 'Request my free check';
     };
     var setQty = function (n) { qtyIn.value = Math.min(999, Math.max(1, n)); show(); };
     // links from the pricing cards: ?plan=bundle, ?plan=aplus&qty=10. The old pack link means five full briefs.
@@ -102,70 +102,63 @@
       box.addEventListener('input', recheck); box.addEventListener('change', recheck);
     });
 
-    var summary = function () {
-      var p = C.plans[planSel.value], list = asins(), n = qty();
-      var lines = ['Listing Creative Director request', 'Request: ' + (p ? p.name : 'Free listing check')];
-      if (p) {
-        lines.push('Products: ' + n, 'Total: ' + sum() + (packRate() ? ' (pack rate)' : ''));
-        lines.push((list.length === 1 ? 'ASIN' : 'ASINs') + (list.length !== n ? ' (' + list.length + ' of ' + n + (list.length < n ? ', rest to follow' : '') + ')' : '') + ': ' + list.join(', '));
-      } else lines.push('ASIN: ' + list.join(', '));
-      lines.push('Email: ' + form.elements.email.value.trim());
-      if (/^[1-7]$/.test(q.get('pain') || '')) lines.push('Came from: pain ' + q.get('pain'));
-      return lines.join('\n');
+    // The backend: free checks go to /api/check, paid orders go to /api/order and on to the payment page.
+    var API = String(C.api || '').replace(/\/+$/, '');
+    var errBox = $('[data-form-err]', form);
+    var showErr = function (msg) { errBox.textContent = msg; errBox.hidden = !msg; };
+    var post = function (path, body) {
+      return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, data: d || {} }; }); });
     };
-    var payload = function () {
-      var p = C.plans[planSel.value];
-      return { request: planSel.value, products: qty(), each: each(), total: qty() * each(), asins: asins().join(', '), email: form.elements.email.value.trim(), pain: q.get('pain') || '', summary: p ? sum() : '' };
-    };
-    // A payment link is for one brief, or the five-brief pack. Any other quantity gets a link by reply.
-    var payLink = function () {
-      var p = C.plans[planSel.value];
-      return !p ? '' : qty() === 1 ? p.pay : (planSel.value === 'bundle' && qty() === C.pack.min ? C.pack.pay : '');
-    };
-    var finish = function (sent) {
-      var p = C.plans[planSel.value], text = summary();
-      $('[data-summary]').textContent = text;
-      $('[data-done-kicker]').textContent = sent ? 'Sent' : 'Ready to send';
-      $('[data-done-title]').textContent = sent ? 'We have your request.' : 'Your request is ready.';
-      $('[data-done-text]').textContent = sent
-        ? (p ? 'We will reply with a payment link.' : 'We will reply by email.')
-        : (C.email ? 'Copy it and email it to ' + C.email + '.' : 'Copy it and reply to the message that brought you here.');
-      var mail = $('[data-mail]'), pay = $('[data-pay]');
-      if (!sent && C.email) { mail.href = 'mailto:' + C.email + '?subject=' + encodeURIComponent(p ? p.name + ', ' + sum() : 'Free listing check') + '&body=' + encodeURIComponent(text); mail.hidden = false; } else mail.hidden = true;
-      if (payLink()) { pay.href = payLink(); pay.hidden = false; } else pay.hidden = true;
-      $('[data-copied]').textContent = '';
+    var showDone = function (kicker, title, text, payUrl) {
+      $('[data-done-kicker]').textContent = kicker;
+      $('[data-done-title]').textContent = title;
+      $('[data-done-text]').textContent = text;
+      var pay = $('[data-pay]');
+      if (payUrl) { pay.href = payUrl; pay.hidden = false; } else pay.hidden = true;
       form.hidden = true; done.hidden = false; done.focus({ preventScroll: true });
       done.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     };
+    var NET = 'We could not reach our server. Please check your connection and try again.';
+
+    // Returning from the payment page.
+    if (q.get('paid') === '1') showDone('Payment', 'Thank you. Your payment went through.', 'We will email you about your brief.', '');
 
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       setQty(qty());
+      showErr('');
       var bad = Object.keys(RULES).filter(function (name) { return !mark(name, RULES[name]()); });
       if (bad.length) {
         var box = $('[data-field="' + bad[0] + '"]', form), first = $('input,textarea', box);
         first.focus({ preventScroll: true }); box.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
         return;
       }
-      if (!C.endpoint) return finish(false);
-      submit.disabled = true; submit.textContent = 'Sending';
-      fetch(C.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload()) })
-        .then(function (r) { finish(r.ok); })
-        .catch(function () { finish(false); })
-        .then(function () { submit.disabled = false; show(); });
+      var p = C.plans[planSel.value], email = form.elements.email.value.trim();
+      submit.disabled = true; submit.textContent = p ? 'Starting payment' : 'Sending';
+      var restore = function () { submit.disabled = false; show(); };
+      if (!p) {
+        post('/api/check', { asin: asinIn.value.trim().slice(0, 500), email: email })
+          .then(function (r) {
+            if (r.ok && r.data.ok !== false) showDone('Sent', 'We have your request.', 'Your free listing check will come by email.', '');
+            else showErr(r.data.error || 'We could not send your request. Please try again.');
+          })
+          .catch(function () { showErr(NET); })
+          .then(restore);
+        return;
+      }
+      post('/api/order', { plan: planSel.value, qty: qty(), asins: asinIn.value.trim().slice(0, 5000), email: email })
+        .then(function (r) {
+          if (r.ok && r.data.checkoutUrl) {
+            var total = typeof r.data.amountUsd === 'number' ? ' Total: ' + money(r.data.amountUsd) + '.' : '';
+            showDone('Order', 'Taking you to payment.', 'If the payment page does not open, use the button below.' + total, r.data.checkoutUrl);
+            location.assign(r.data.checkoutUrl);
+          } else showErr(r.data.error || 'Checkout could not be started. Please try again later.');
+        })
+        .catch(function () { showErr(NET); })
+        .then(restore);
     });
 
-    $('[data-copy]').addEventListener('click', function () {
-      var text = $('[data-summary]').textContent, say = $('[data-copied]');
-      var ok = function () { say.textContent = 'Copied.'; };
-      var fallback = function () {
-        var r = document.createRange(); r.selectNodeContents($('[data-summary]'));
-        var s = getSelection(); s.removeAllRanges(); s.addRange(r);
-        try { if (document.execCommand('copy')) return ok(); } catch (e) { /* fall through */ }
-        say.textContent = 'The text is selected. Press Ctrl or Cmd and C to copy.';
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
-    });
     $('[data-edit]').addEventListener('click', function () { done.hidden = true; form.hidden = false; form.elements.asin.focus(); });
   }
 })();
