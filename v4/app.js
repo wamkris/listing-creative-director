@@ -14,56 +14,6 @@
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); btn.focus(); } });
   }
 
-  /* ---------- hero board: category tabs ---------- */
-  $$('[data-board]').forEach(function (board) {
-    var tabs = $$('[role=tab]', board);
-    var pick = function (tab, focus) {
-      tabs.forEach(function (t) {
-        var on = t === tab;
-        t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
-        document.getElementById(t.getAttribute('aria-controls')).classList.toggle('on', on);
-      });
-      if (focus) tab.focus();
-    };
-    tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { pick(t); });
-      t.addEventListener('keydown', function (ev) {
-        var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
-        if (d) { ev.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); }
-        else if (ev.key === 'Home') { ev.preventDefault(); pick(tabs[0], true); }
-        else if (ev.key === 'End') { ev.preventDefault(); pick(tabs[tabs.length - 1], true); }
-      });
-    });
-  });
-
-  /* ---------- the seven pains: one open at a time, and #pain-N links open their panel ---------- */
-  var pains = $('[data-pains]');
-  if (pains) {
-    var items = $$('li[id^="pain-"]', pains);
-    var openPain = function (li) {
-      items.forEach(function (x) {
-        var on = x === li, b = $('button', x), f = $('.fix', x);
-        b.setAttribute('aria-expanded', String(on));
-        if (on) f.setAttribute('data-on', ''); else f.removeAttribute('data-on');
-      });
-    };
-    items.forEach(function (li) {
-      $('button', li).addEventListener('click', function () {
-        var isOpen = $('button', li).getAttribute('aria-expanded') === 'true';
-        openPain(isOpen ? null : li);
-      });
-    });
-    var fromHash = function () {
-      var m = /^#pain-([1-7])$/.exec(location.hash);
-      if (!m) return;
-      var li = document.getElementById('pain-' + m[1]);
-      openPain(li);
-      // the panels above it may have just closed, so settle the scroll after the layout moves
-      setTimeout(function () { li.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); }, calm ? 0 : 520);
-    };
-    addEventListener('hashchange', fromHash); fromHash();
-  }
-
   /* ---------- scroll reveal. Only blocks below the fold start hidden, and every one is always shown:
      when it scrolls in, when the page is jumped past it, or after a short safety delay. ---------- */
   var blocks = $$('[data-rv]');
@@ -94,10 +44,9 @@
       var id = planSel.value, p = C.plans[id];
       $('[data-plan-name]').textContent = p ? p.name + ', $' + p.price : 'Free listing check';
       $('[data-plan-text]').textContent = p
-        ? p.line + ' ' + (p.later ? C.founding + '. Then $' + p.later + '. ' : p.unit + '. ') + 'No payment is taken on this page. We reply with a payment link and a short list of what to send: label text, proof and brand rules. Your 48 hours start when both are in.'
-        : 'Your first images against your closest rivals. You get the top problem and one finished image card. No card needed.';
+        ? p.line + ' ' + (p.later ? C.founding + '. ' : p.unit + '. ') + 'No payment on this page. We reply with a payment link.'
+        : 'The top problem and one finished image card. By email.';
       submit.textContent = p ? 'Send my order request' : 'Request my free check';
-      $('[data-check-only]').hidden = !!p;
     };
     if (q.get('plan') && (C.plans[q.get('plan')] || q.get('plan') === 'check')) planSel.value = q.get('plan');
     planSel.addEventListener('change', showPlan); showPlan();
@@ -144,12 +93,11 @@
         'Planned update: ' + val('timing'),
         'Monthly listing alerts: ' + (form.elements.alerts.checked ? 'Yes' : 'No')
       ];
-      if (val('notes').trim()) lines.push('Notes: ' + val('notes').trim());
       if (/^[1-7]$/.test(q.get('pain') || '')) lines.push('Came from: pain ' + q.get('pain'));
       return lines.join('\n');
     };
     var payload = function () {
-      return { request: planSel.value, asin: asinOf(val('asin')), listing: val('asin').trim(), email: val('email').trim(), products: val('products'), sales: val('sales'), designer: val('designer'), timing: val('timing'), alerts: form.elements.alerts.checked ? 'yes' : 'no', notes: val('notes').trim(), pain: q.get('pain') || '' };
+      return { request: planSel.value, asin: asinOf(val('asin')), listing: val('asin').trim(), email: val('email').trim(), products: val('products'), sales: val('sales'), designer: val('designer'), timing: val('timing'), alerts: form.elements.alerts.checked ? 'yes' : 'no', pain: q.get('pain') || '' };
     };
     var finish = function (sent) {
       var p = C.plans[planSel.value], text = summary();
@@ -157,8 +105,8 @@
       $('[data-done-kicker]').textContent = sent ? 'Sent' : 'Ready to send';
       $('[data-done-title]').textContent = sent ? 'We have your request.' : 'Your request is ready.';
       $('[data-done-text]').textContent = sent
-        ? (p ? 'We will reply with a payment link and the short intake list. Keep a copy if you like.' : 'We will reply by email, usually within one working day. Keep a copy if you like.')
-        : (C.email ? 'Copy it and email it to ' + C.email + ', or open it in your email app.' : 'Copy it and send it to us by replying to the message that brought you here.') + (p ? ' We reply with a payment link and the short intake list.' : '');
+        ? (p ? 'We will reply with a payment link.' : 'We will reply by email.')
+        : (C.email ? 'Copy it and email it to ' + C.email + '.' : 'Copy it and reply to the message that brought you here.');
       var mail = $('[data-mail]'), pay = $('[data-pay]');
       if (!sent && C.email) { mail.href = 'mailto:' + C.email + '?subject=' + encodeURIComponent(labelOf(planSel.value)) + '&body=' + encodeURIComponent(text); mail.hidden = false; } else mail.hidden = true;
       if (p && p.pay) { pay.href = p.pay; pay.hidden = false; } else pay.hidden = true;
