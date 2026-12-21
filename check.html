@@ -26,14 +26,12 @@
 </aside>
 <div class="form-col">
 <form data-intake novalidate>
-<label class="field" data-field="plan"><span>What do you need?</span><select name="plan"><option value="check">Free listing check</option><option value="bundle">Full Listing Brief, $99</option><option value="stack">Image Stack Brief, $49</option><option value="aplus">A+ Content Brief, $69</option><option value="pack5">Five-Product Pack, $425</option></select></label>
-<label class="field" data-field="asin"><span>ASIN or Amazon URL</span><input name="asin" required autocomplete="off" spellcheck="false" placeholder="B0XXXXXXXX"><p class="err" hidden></p></label>
+<label class="field" data-field="plan"><span>What do you need?</span><select name="plan"><option value="check">Free listing check</option><option value="bundle">Full Listing Brief, $99</option><option value="stack">Image Stack Brief, $49</option><option value="aplus">A+ Content Brief, $69</option></select></label>
+<div class="field qty" data-field="qty" data-paid hidden><label for="qty">Number of products</label>
+<div class="qty-row"><div class="stepper"><button type="button" data-less aria-label="One fewer product"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><input id="qty" name="qty" type="number" inputmode="numeric" min="1" max="999" value="1"><button type="button" data-more aria-label="One more product"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<p class="total" aria-live="polite"><b data-total></b><span data-rate></span></p></div></div>
+<label class="field" data-field="asin"><span data-asin-label>ASIN or Amazon URL</span><textarea name="asin" rows="1" required autocomplete="off" spellcheck="false" placeholder="B0XXXXXXXX"></textarea><small data-asin-hint hidden>Send the rest later if you like.</small><p class="err" hidden></p></label>
 <label class="field" data-field="email"><span>Email</span><input name="email" type="email" required autocomplete="email" placeholder="you@yourbrand.com"><p class="err" hidden></p></label>
-<fieldset class="field" data-field="products"><legend>Number of products</legend><div class="chips"><label><input type="radio" name="products" value="1 to 3" required><span>1 to 3</span></label><label><input type="radio" name="products" value="5 to 50" required><span>5 to 50</span></label><label><input type="radio" name="products" value="50+" required><span>50+</span></label></div><p class="err" hidden></p></fieldset>
-<label class="field" data-field="sales"><span>Monthly Amazon sales</span><select name="sales" required><option value="">Choose a range</option><option>Under $10,000</option><option>$10,000 to $50,000</option><option>$50,000 to $250,000</option><option>Over $250,000</option><option>I’d rather not say</option></select><p class="err" hidden></p></label>
-<fieldset class="field" data-field="designer"><legend>Who designs your images?</legend><div class="chips"><label><input type="radio" name="designer" value="Freelancer" required><span>Freelancer</span></label><label><input type="radio" name="designer" value="In-house designer" required><span>In-house designer</span></label><label><input type="radio" name="designer" value="Agency" required><span>Agency</span></label><label><input type="radio" name="designer" value="Myself or AI tools" required><span>Myself or AI tools</span></label></div><p class="err" hidden></p></fieldset>
-<fieldset class="field" data-field="timing"><legend>When do you plan to update?</legend><div class="chips"><label><input type="radio" name="timing" value="Within 30 days" required><span>Within 30 days</span></label><label><input type="radio" name="timing" value="Within 60 days" required><span>Within 60 days</span></label><label><input type="radio" name="timing" value="Later" required><span>Later</span></label></div><p class="err" hidden></p></fieldset>
-<label class="optin"><input type="checkbox" name="alerts" value="yes"><span>Send me monthly listing alerts. Optional.</span></label>
 <button class="btn" type="submit" data-submit>Request my free check</button>
 <p class="fine">No card. No Seller Central login. <a href="privacy.html">Privacy</a></p>
 </form>
@@ -53,7 +51,7 @@
 </div>
 <p class="legal">Not affiliated with Amazon. Frames are illustrations. Sales are not guaranteed.</p>
 </div></footer>
-<script>window.LCD={"endpoint":"","email":"","founding":"Founding price (first 25 orders)","plans":{"bundle":{"name":"Full Listing Brief","price":99,"later":149,"unit":"per product","line":"Images and A+, one story.","pay":""},"stack":{"name":"Image Stack Brief","price":49,"later":79,"unit":"per product","line":"Main image and gallery.","pay":""},"aplus":{"name":"A+ Content Brief","price":69,"later":99,"unit":"per product","line":"Every A+ module.","pay":""},"pack5":{"name":"Five-Product Pack","price":425,"later":null,"unit":"$85 per product","line":"Five full briefs.","pay":""}}}</script>
+<script>window.LCD={"endpoint":"","email":"","pack":{"min":5,"each":85,"pay":""},"plans":{"bundle":{"name":"Full Listing Brief","price":99,"pay":""},"stack":{"name":"Image Stack Brief","price":49,"pay":""},"aplus":{"name":"A+ Content Brief","price":69,"pay":""}}}</script>
 <script src="app.js" defer></script>
 </body>
 </html>

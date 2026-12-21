@@ -32,24 +32,44 @@
     addEventListener('pagehide', function () { blocks.forEach(show); });
   }
 
-  /* ---------- intake form: free check and orders ---------- */
+  /* ---------- intake form: free check and orders of any quantity ---------- */
   var form = $('[data-intake]');
   if (form) {
-    var C = window.LCD || { plans: {} };
-    var done = $('[data-done]'), planSel = form.elements.plan, submit = $('[data-submit]', form);
+    var C = window.LCD || { plans: {}, pack: { min: 5, each: 85 } };
+    var done = $('[data-done]'), planSel = form.elements.plan, qtyIn = form.elements.qty, asinIn = form.elements.asin, submit = $('[data-submit]', form);
     var q = new URLSearchParams(location.search);
-    var labelOf = function (id) { var p = C.plans[id]; return p ? p.name + ', $' + p.price : 'Free listing check'; };
+    var money = function (n) { return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+    var qty = function () { var n = parseInt(qtyIn.value, 10); return C.plans[planSel.value] ? Math.min(999, Math.max(1, isNaN(n) ? 1 : n)) : 1; };
+    // Full Listing Briefs drop to the pack rate from five products up. Everything else is price x quantity.
+    var each = function () { var p = C.plans[planSel.value]; return !p ? 0 : (planSel.value === 'bundle' && qty() >= C.pack.min ? C.pack.each : p.price); };
+    var sum = function () { return qty() + ' x ' + money(each()) + ' = ' + money(qty() * each()); };
+    var packRate = function () { return planSel.value === 'bundle' && qty() >= C.pack.min; };
 
-    var showPlan = function () {
-      var id = planSel.value, p = C.plans[id];
-      $('[data-plan-name]').textContent = p ? p.name + ', $' + p.price : 'Free listing check';
-      $('[data-plan-text]').textContent = p
-        ? p.line + ' ' + (p.later ? C.founding + '. ' : p.unit + '. ') + 'No payment on this page. We reply with a payment link.'
-        : 'The top problem and one finished image card. By email.';
+    var show = function () {
+      var p = C.plans[planSel.value], n = qty(), many = !!p && n > 1;
+      $('[data-paid]', form).hidden = !p;
+      $('[data-total]', form).textContent = p ? sum() : '';
+      $('[data-rate]', form).textContent = p ? (packRate() ? 'Pack rate' : planSel.value === 'bundle' ? C.pack.min + ' or more: ' + money(C.pack.each) + ' each' : '') : '';
+      $('[data-asin-label]', form).textContent = many ? 'ASINs or Amazon URLs, one per line' : 'ASIN or Amazon URL';
+      asinIn.rows = many ? Math.min(8, Math.max(3, n)) : 1;
+      asinIn.placeholder = many ? 'B0XXXXXXXX\nB0XXXXXXXX' : 'B0XXXXXXXX';
+      $('[data-asin-hint]', form).hidden = !many;
+      $('[data-plan-name]').textContent = p ? p.name : 'Free listing check';
+      $('[data-plan-text]').textContent = p ? sum() + '. No payment on this page.' : 'The top problem and one finished image card. By email.';
       submit.textContent = p ? 'Send my order request' : 'Request my free check';
     };
-    if (q.get('plan') && (C.plans[q.get('plan')] || q.get('plan') === 'check')) planSel.value = q.get('plan');
-    planSel.addEventListener('change', showPlan); showPlan();
+    var setQty = function (n) { qtyIn.value = Math.min(999, Math.max(1, n)); show(); };
+    // links from the pricing cards: ?plan=bundle, ?plan=aplus&qty=10. The old pack link means five full briefs.
+    var want = q.get('plan'), wantQty = parseInt(q.get('qty'), 10);
+    if (want === 'pack5') { want = 'bundle'; if (isNaN(wantQty)) wantQty = C.pack.min; }
+    if (want && (C.plans[want] || want === 'check')) planSel.value = want;
+    qtyIn.value = isNaN(wantQty) ? 1 : Math.min(999, Math.max(1, wantQty));
+    planSel.addEventListener('change', show);
+    qtyIn.addEventListener('input', show);
+    qtyIn.addEventListener('blur', function () { setQty(qty()); });
+    $('[data-less]', form).addEventListener('click', function () { setQty(qty() - 1); });
+    $('[data-more]', form).addEventListener('click', function () { setQty(qty() + 1); });
+    show();
 
     var asinOf = function (v) {
       v = v.trim();
@@ -57,47 +77,50 @@
       var m = /amazon\.[a-z.]+\/.*?(?:dp|gp\/product|gp\/aw\/d)\/([A-Za-z0-9]{10})/i.exec(v) || /(?:^|\/)(?:dp|product)\/([A-Za-z0-9]{10})(?:[/?]|$)/i.exec(v);
       return m ? m[1].toUpperCase() : '';
     };
+    // one product per line; commas and spaces also split, so a pasted list works
+    var entries = function () { return asinIn.value.split(/[\s,;]+/).filter(Boolean); };
+    var asins = function () { var out = []; entries().forEach(function (x) { var a = asinOf(x); if (a && out.indexOf(a) < 0) out.push(a); }); return out; };
     var RULES = {
-      asin: function (v) { return asinOf(v) ? '' : 'Enter a 10-character ASIN, or paste the product’s Amazon link.'; },
-      email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Enter an email address we can reply to.'; },
-      products: function (v) { return v ? '' : 'Choose how many products you sell.'; },
-      sales: function (v) { return v ? '' : 'Choose a sales range. “I’d rather not say” is fine.'; },
-      designer: function (v) { return v ? '' : 'Choose who designs your images.'; },
-      timing: function (v) { return v ? '' : 'Choose when you plan to update.'; }
+      asin: function () {
+        var all = entries(), wrong = all.filter(function (x) { return !asinOf(x); });
+        if (!all.length) return 'Enter a 10-character ASIN, or paste the Amazon link.';
+        return wrong.length ? '“' + wrong[0].slice(0, 40) + '” is not an ASIN or Amazon link.' : '';
+      },
+      email: function () { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.elements.email.value.trim()) ? '' : 'Enter an email address we can reply to.'; }
     };
-    var val = function (name) { var f = form.elements[name]; return f ? (f.value || '') : ''; };
     var mark = function (name, msg) {
-      var box = $('[data-field="' + name + '"]', form), err = $('.err', box), ctl = $('input:not([type=radio]),select', box);
+      var box = $('[data-field="' + name + '"]', form), err = $('.err', box), ctl = $('input,textarea', box);
       err.textContent = msg; err.hidden = !msg;
-      if (ctl) { if (msg) ctl.setAttribute('aria-invalid', 'true'); else ctl.removeAttribute('aria-invalid'); }
+      if (msg) ctl.setAttribute('aria-invalid', 'true'); else ctl.removeAttribute('aria-invalid');
       return !msg;
     };
     Object.keys(RULES).forEach(function (name) {
       var box = $('[data-field="' + name + '"]', form);
       // New errors only appear on submit. A shown error clears as soon as the answer is good, while typing,
       // so the layout never shifts under the pointer between two clicks.
-      var recheck = function () { if (!$('.err', box).hidden) mark(name, RULES[name](val(name))); };
+      var recheck = function () { if (!$('.err', box).hidden) mark(name, RULES[name]()); };
       box.addEventListener('input', recheck); box.addEventListener('change', recheck);
     });
 
     var summary = function () {
-      var lines = [
-        'Listing Creative Director request',
-        'Request: ' + labelOf(planSel.value),
-        'ASIN: ' + asinOf(val('asin')),
-        'Link or ASIN as typed: ' + val('asin').trim(),
-        'Email: ' + val('email').trim(),
-        'Products: ' + val('products'),
-        'Monthly Amazon sales: ' + val('sales'),
-        'Images designed by: ' + val('designer'),
-        'Planned update: ' + val('timing'),
-        'Monthly listing alerts: ' + (form.elements.alerts.checked ? 'Yes' : 'No')
-      ];
+      var p = C.plans[planSel.value], list = asins(), n = qty();
+      var lines = ['Listing Creative Director request', 'Request: ' + (p ? p.name : 'Free listing check')];
+      if (p) {
+        lines.push('Products: ' + n, 'Total: ' + sum() + (packRate() ? ' (pack rate)' : ''));
+        lines.push((list.length === 1 ? 'ASIN' : 'ASINs') + (list.length !== n ? ' (' + list.length + ' of ' + n + (list.length < n ? ', rest to follow' : '') + ')' : '') + ': ' + list.join(', '));
+      } else lines.push('ASIN: ' + list.join(', '));
+      lines.push('Email: ' + form.elements.email.value.trim());
       if (/^[1-7]$/.test(q.get('pain') || '')) lines.push('Came from: pain ' + q.get('pain'));
       return lines.join('\n');
     };
     var payload = function () {
-      return { request: planSel.value, asin: asinOf(val('asin')), listing: val('asin').trim(), email: val('email').trim(), products: val('products'), sales: val('sales'), designer: val('designer'), timing: val('timing'), alerts: form.elements.alerts.checked ? 'yes' : 'no', pain: q.get('pain') || '' };
+      var p = C.plans[planSel.value];
+      return { request: planSel.value, products: qty(), each: each(), total: qty() * each(), asins: asins().join(', '), email: form.elements.email.value.trim(), pain: q.get('pain') || '', summary: p ? sum() : '' };
+    };
+    // A payment link is for one brief, or the five-brief pack. Any other quantity gets a link by reply.
+    var payLink = function () {
+      var p = C.plans[planSel.value];
+      return !p ? '' : qty() === 1 ? p.pay : (planSel.value === 'bundle' && qty() === C.pack.min ? C.pack.pay : '');
     };
     var finish = function (sent) {
       var p = C.plans[planSel.value], text = summary();
@@ -108,8 +131,8 @@
         ? (p ? 'We will reply with a payment link.' : 'We will reply by email.')
         : (C.email ? 'Copy it and email it to ' + C.email + '.' : 'Copy it and reply to the message that brought you here.');
       var mail = $('[data-mail]'), pay = $('[data-pay]');
-      if (!sent && C.email) { mail.href = 'mailto:' + C.email + '?subject=' + encodeURIComponent(labelOf(planSel.value)) + '&body=' + encodeURIComponent(text); mail.hidden = false; } else mail.hidden = true;
-      if (p && p.pay) { pay.href = p.pay; pay.hidden = false; } else pay.hidden = true;
+      if (!sent && C.email) { mail.href = 'mailto:' + C.email + '?subject=' + encodeURIComponent(p ? p.name + ', ' + sum() : 'Free listing check') + '&body=' + encodeURIComponent(text); mail.hidden = false; } else mail.hidden = true;
+      if (payLink()) { pay.href = payLink(); pay.hidden = false; } else pay.hidden = true;
       $('[data-copied]').textContent = '';
       form.hidden = true; done.hidden = false; done.focus({ preventScroll: true });
       done.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
@@ -117,9 +140,10 @@
 
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      var bad = Object.keys(RULES).filter(function (name) { return !mark(name, RULES[name](val(name))); });
+      setQty(qty());
+      var bad = Object.keys(RULES).filter(function (name) { return !mark(name, RULES[name]()); });
       if (bad.length) {
-        var box = $('[data-field="' + bad[0] + '"]', form), first = $('input,select', box);
+        var box = $('[data-field="' + bad[0] + '"]', form), first = $('input,textarea', box);
         first.focus({ preventScroll: true }); box.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
         return;
       }
@@ -128,7 +152,7 @@
       fetch(C.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload()) })
         .then(function (r) { finish(r.ok); })
         .catch(function () { finish(false); })
-        .then(function () { submit.disabled = false; showPlan(); });
+        .then(function () { submit.disabled = false; show(); });
     });
 
     $('[data-copy]').addEventListener('click', function () {
