@@ -14,22 +14,42 @@
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); btn.focus(); } });
   }
 
-  /* ---------- scroll reveal. Only blocks below the fold start hidden, and every one is always shown:
-     when it scrolls in, when the page is jumped past it, or after a short safety delay. ---------- */
-  var blocks = $$('[data-rv]');
-  if (blocks.length && !calm && 'IntersectionObserver' in window) {
-    var show = function (el) { if (!el.classList.contains('rv')) return; el.classList.add('rv-in'); el.classList.remove('rv'); };
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        // on screen, or already scrolled past (an anchor jump): show it either way
-        if (en.isIntersecting || en.boundingClientRect.top < 0) { show(en.target); io.unobserve(en.target); }
+  /* ---------- single-category interactive showcase tabs ---------- */
+  var showcase = $('[data-cat-tabs]');
+  if (showcase) {
+    var tabs = $$('[data-cat-tab]', showcase);
+    var panels = $$('[data-cat-panel]', showcase);
+    var activate = function (id, focusTab) {
+      tabs.forEach(function (t) {
+        var on = t.getAttribute('data-cat-tab') === id;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on && focusTab) t.focus();
       });
-    }, { rootMargin: '0px 0px -6% 0px' });
-    blocks.forEach(function (el) {
-      if (el.getBoundingClientRect().top > innerHeight * 0.92) { el.classList.add('rv'); io.observe(el); }
+      panels.forEach(function (p) {
+        p.hidden = p.getAttribute('data-cat-panel') !== id;
+      });
+    };
+    tabs.forEach(function (tab, idx) {
+      tab.addEventListener('click', function () {
+        activate(tab.getAttribute('data-cat-tab'), false);
+      });
+      tab.addEventListener('keydown', function (ev) {
+        var next = -1;
+        if (ev.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+        else if (ev.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (ev.key === 'Home') next = 0;
+        else if (ev.key === 'End') next = tabs.length - 1;
+        if (next >= 0) {
+          ev.preventDefault();
+          activate(tabs[next].getAttribute('data-cat-tab'), true);
+        }
+      });
     });
-    addEventListener('beforeprint', function () { blocks.forEach(show); });
-    addEventListener('pagehide', function () { blocks.forEach(show); });
+    if (location.hash && location.hash.indexOf('#cat-') === 0) {
+      var target = location.hash.slice(5);
+      if (tabs.some(function (t) { return t.getAttribute('data-cat-tab') === target; })) activate(target, false);
+    }
   }
 
   /* ---------- intake form: free check and orders of any quantity ---------- */
@@ -40,7 +60,6 @@
     var q = new URLSearchParams(location.search);
     var money = function (n) { return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
     var qty = function () { var n = parseInt(qtyIn.value, 10); return C.plans[planSel.value] ? Math.min(999, Math.max(1, isNaN(n) ? 1 : n)) : 1; };
-    // Full Listing Briefs drop to the pack rate from five products up. Everything else is price x quantity.
     var each = function () { var p = C.plans[planSel.value]; return !p ? 0 : (planSel.value === 'bundle' && qty() >= C.pack.min ? C.pack.each : p.price); };
     var sum = function () { return qty() + ' x ' + money(each()) + ' = ' + money(qty() * each()); };
     var packRate = function () { return planSel.value === 'bundle' && qty() >= C.pack.min; };
@@ -59,7 +78,6 @@
       submit.textContent = p ? 'Continue to payment' : 'Request my free check';
     };
     var setQty = function (n) { qtyIn.value = Math.min(999, Math.max(1, n)); show(); };
-    // links from the pricing cards: ?plan=bundle, ?plan=aplus&qty=10. The old pack link means five full briefs.
     var want = q.get('plan'), wantQty = parseInt(q.get('qty'), 10);
     if (want === 'pack5') { want = 'bundle'; if (isNaN(wantQty)) wantQty = C.pack.min; }
     if (want && (C.plans[want] || want === 'check')) planSel.value = want;
@@ -77,9 +95,7 @@
       var m = /amazon\.[a-z.]+\/.*?(?:dp|gp\/product|gp\/aw\/d)\/([A-Za-z0-9]{10})/i.exec(v) || /(?:^|\/)(?:dp|product)\/([A-Za-z0-9]{10})(?:[/?]|$)/i.exec(v);
       return m ? m[1].toUpperCase() : '';
     };
-    // one product per line; commas and spaces also split, so a pasted list works
     var entries = function () { return asinIn.value.split(/[\s,;]+/).filter(Boolean); };
-    var asins = function () { var out = []; entries().forEach(function (x) { var a = asinOf(x); if (a && out.indexOf(a) < 0) out.push(a); }); return out; };
     var RULES = {
       asin: function () {
         var all = entries(), wrong = all.filter(function (x) { return !asinOf(x); });
@@ -96,13 +112,10 @@
     };
     Object.keys(RULES).forEach(function (name) {
       var box = $('[data-field="' + name + '"]', form);
-      // New errors only appear on submit. A shown error clears as soon as the answer is good, while typing,
-      // so the layout never shifts under the pointer between two clicks.
       var recheck = function () { if (!$('.err', box).hidden) mark(name, RULES[name]()); };
       box.addEventListener('input', recheck); box.addEventListener('change', recheck);
     });
 
-    // The backend: free checks go to /api/check, paid orders go to /api/order and on to the payment page.
     var API = String(C.api || '').replace(/\/+$/, '');
     var errBox = $('[data-form-err]', form);
     var showErr = function (msg) { errBox.textContent = msg; errBox.hidden = !msg; };
@@ -121,7 +134,6 @@
     };
     var NET = 'We could not reach our server. Please check your connection and try again.';
 
-    // Returning from the payment page.
     if (q.get('paid') === '1') showDone('Payment', 'Thank you. Your payment went through.', 'We will email you about your brief.', '');
 
     form.addEventListener('submit', function (ev) {
