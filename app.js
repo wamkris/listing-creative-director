@@ -53,6 +53,7 @@
   }
 
   /* ---------- intake form: free check and orders of any quantity ---------- */
+  var cfgState = { waitlist: false, reviewOffer: null };
   var form = $('[data-intake]');
   if (form) {
     var C = window.LCD || { plans: {}, pack: { min: 5, each: 85 } };
@@ -74,8 +75,8 @@
       asinIn.placeholder = many ? 'B0XXXXXXXX\nB0XXXXXXXX' : 'B0XXXXXXXX';
       $('[data-asin-hint]', form).hidden = !many;
       $('[data-plan-name]').textContent = p ? p.name : 'Free listing check';
-      $('[data-plan-text]').textContent = p ? sum() + '. Pay securely on the next page.' : 'The top problem and one finished image card. By email.';
-      submit.textContent = p ? 'Continue to payment' : 'Request my free check';
+      $('[data-plan-text]').textContent = p ? sum() + (cfgState.waitlist ? '' : '. Pay securely on the next page.') : '';
+      submit.textContent = p ? (cfgState.waitlist ? 'Join the waitlist' : 'Continue to payment') : 'Request my free check';
     };
     var setQty = function (n) { qtyIn.value = Math.min(999, Math.max(1, n)); show(); };
     var want = q.get('plan'), wantQty = parseInt(q.get('qty'), 10);
@@ -152,7 +153,7 @@
       if (!p) {
         post('/api/check', { asin: asinIn.value.trim().slice(0, 500), email: email })
           .then(function (r) {
-            if (r.ok && r.data.ok !== false) showDone('Sent', 'We have your request.', 'Your free listing check will come by email.', '');
+            if (r.ok && r.data.ok !== false) showDone('Sent', 'We have your request.', 'Your image plan ideas arrive in 5 minutes.', '');
             else showErr(r.data.error || 'We could not send your request. Please try again.');
           })
           .catch(function () { showErr(NET); })
@@ -161,7 +162,9 @@
       }
       post('/api/order', { plan: planSel.value, qty: qty(), asins: asinIn.value.trim().slice(0, 5000), email: email })
         .then(function (r) {
-          if (r.ok && r.data.checkoutUrl) {
+          if (r.ok && r.data.waitlist) {
+            showDone('', 'You are on the image plan waitlist.', 'We will email your payment link shortly.', '');
+          } else if (r.ok && r.data.checkoutUrl) {
             var total = typeof r.data.amountUsd === 'number' ? ' Total: ' + money(r.data.amountUsd) + '.' : '';
             showDone('Order', 'Taking you to payment.', 'If the payment page does not open, use the button below.' + total, r.data.checkoutUrl);
             location.assign(r.data.checkoutUrl);
@@ -173,4 +176,92 @@
 
     $('[data-edit]').addEventListener('click', function () { done.hidden = true; form.hidden = false; form.elements.asin.focus(); });
   }
+
+  /* ---------- PL-16: visit counts, no cookies, no personal data ---------- */
+  var API0 = String((window.LCD && window.LCD.api) || 'https://lcd-api-production.up.railway.app').replace(/\/+$/, '');
+  var track = function (name) {
+    try {
+      if (location.pathname.indexOf('/preview/') !== -1) return;
+      var body = JSON.stringify({ e: name, p: location.pathname.replace(/^\/v4/, '') || '/', r: document.referrer || '', m: matchMedia('(max-width: 760px)').matches ? 1 : 0 });
+      if (navigator.sendBeacon) navigator.sendBeacon(API0 + '/api/track', new Blob([body], { type: 'text/plain' }));
+      else fetch(API0 + '/api/track', { method: 'POST', body: body, keepalive: true }).catch(function () {});
+    } catch (e) {}
+  };
+  track('page_view');
+
+  /* ---------- PL-16: free check sample, waitlist, review offer ---------- */
+  (function () {
+    var intake = $('[data-intake]');
+    if (!intake) return;
+    var freeOnly = $$('[data-free-only]'), wlNote = $('[data-waitlist-note]'), planSel2 = intake.elements.plan;
+    var syncPlan = function () {
+      var paid = planSel2.value !== 'check';
+      freeOnly.forEach(function (el) { el.hidden = paid; });
+      if (wlNote) wlNote.hidden = !(paid && cfgState.waitlist);
+      if (paid) submitLabel();
+    };
+    var submitBtn = $('[data-submit]', intake);
+    var submitLabel = function () { if (cfgState.waitlist && planSel2.value !== 'check') submitBtn.textContent = 'Join the waitlist'; };
+    planSel2.addEventListener('change', function () { setTimeout(syncPlan, 0); });
+    intake.addEventListener('submit', function () { if (planSel2.value !== 'check') track('order_start'); });
+
+    var offer = $('[data-review-offer]'), offerForm = $('[data-review-form]');
+    var claim = $('[data-review-claim]');
+    var lastWasFree = false;
+    intake.addEventListener('submit', function () { lastWasFree = planSel2.value === 'check'; }, true);
+
+    var showOffer = function () {
+      if (!offer || !lastWasFree || (cfgState.reviewOffer && !cfgState.reviewOffer.open)) { if (offer) offer.hidden = true; return; }
+      offerForm.elements.email.value = intake.elements.email.value.trim();
+      offerForm.elements.asin.value = asinIn2.value.trim().slice(0, 500);
+      offer.hidden = false;
+    };
+    var asinIn2 = intake.elements.asin;
+    var doneBox = $('[data-done]');
+    if (doneBox) new MutationObserver(function () {
+      if (doneBox.hidden) return;
+      var k = $('[data-done-kicker]');
+      if (k && k.textContent === 'Sent' && lastWasFree) showOffer();
+      else if (offer) offer.hidden = true;
+    }).observe(doneBox, { attributes: true, attributeFilter: ['hidden'] });
+
+    $$('[data-review-form], [data-review-claim-form]').forEach(function (f) {
+      f.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var msg = $('[data-review-msg]', f), btn = $('button', f), em = f.elements.email.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { msg.hidden = false; msg.textContent = 'Enter a valid email.'; return; }
+        btn.disabled = true;
+        fetch(API0 + '/api/review-offer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em, asin: f.elements.asin.value.trim().slice(0, 500) }) })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (d) {
+            msg.hidden = false;
+            msg.textContent = d.ok ? 'Saved. We will email you.' : (d.error || 'Please try again.');
+            if (d.ok) btn.hidden = true; else btn.disabled = false;
+          })
+          .catch(function () { msg.hidden = false; msg.textContent = 'Please try again.'; btn.disabled = false; });
+      });
+    });
+
+    $('[data-edit]').addEventListener('click', function () { if (offer) offer.hidden = true; });
+
+    if (claim && new URLSearchParams(location.search).get('review') === '1') {
+      claim.hidden = false;
+      document.body.classList.add('review-mode');
+      setTimeout(function () { window.scrollTo(0, 0); }, 0);
+    }
+
+    fetch(API0 + '/api/config').then(function (r) { return r.json(); }).then(function (d) {
+      cfgState.waitlist = !!d.waitlist;
+      cfgState.reviewOffer = d.reviewOffer || null;
+      if (claim && cfgState.reviewOffer && !cfgState.reviewOffer.open && !claim.hidden) {
+        $('[data-review-claim-form]', claim).hidden = true;
+        $('.ro-line', claim).textContent = 'All 5 free briefs are taken.';
+      }
+      intake.elements.plan.dispatchEvent(new Event('change'));
+      syncPlan();
+    }).catch(function () {});
+    syncPlan();
+
+  })();
+
 })();

@@ -591,3 +591,23 @@ footer nav a{font-size:14px;color:var(--mid);text-decoration:none}footer nav a:h
 #categories .cat-showcase{gap:12px}
 #categories .cat-tab{padding:6px 10px;min-width:0;font-size:13.5px}
 }
+
+/* Free check sample, waitlist and review offer */
+.fc-cta-note a{color:var(--green);font-weight:600}
+.home .hero-pitch .fc-cta-note{font-size:13px}
+.fc-sec{padding:32px 0 48px}
+.fc-sample{max-width:420px;margin:0 auto;text-align:center}
+.fc-sample>p{font-size:15px;color:var(--mid);margin:0 0 16px}
+.fc-sample img{width:100%;border-radius:18px}
+.intake{padding-bottom:40px}
+.wl-note{margin:4px 0 16px;font-size:15px;color:var(--ink)}
+.review-offer{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.review-offer .ro-line{color:var(--ink);font-size:16px;font-weight:600;margin:0 0 14px}
+.review-offer form{display:grid;gap:10px}
+.review-offer input{width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--line-2);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+.review-offer .err{color:var(--green);margin:0}
+.ro-claim{max-width:480px;margin:0 auto;padding:0;border:0}
+.review-mode #review-offer{margin-top:0}
+.review-mode #main>.head,.review-mode #order,.review-mode [data-free-only]{display:none}
+[data-plan-text]:empty,[data-done-text]:empty,[data-done-kicker]:empty{display:none}
+.fc-sample a:has(img){display:block}.fc-sample>p a{color:var(--green);font-weight:600}
