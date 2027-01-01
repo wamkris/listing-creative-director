@@ -1,0 +1,121 @@
+ON-IMAGE COPY: Owala FreeSip Insulated Stainless Steel Water Bottle, 24 oz, Very, Very Dark (B085DTZQNZ)
+Paste each line exactly as written. Do not add words.
+
+=== Image 1 (Main image) ===
+No text. Main image.
+
+=== Image 2 (Will the lid hold up) ===
+Headline: Made for Every Day. Limited Lifetime Warranty.
+Line: Push button, hinge, and carry loop in one lid.
+Labels:
+  - Push button
+  - Hinge
+  - Carry loop
+Small: Manufacturer's limited lifetime warranty.
+
+=== Image 3 (How do I drink from it) ===
+Headline: Sip Upright. Tilt to Swig.
+Line: Two ways to drink from one spout.
+Labels:
+  - Sip: built-in straw
+  - Swig: tilt and drink
+Small: Push-button lid keeps the spout clean.
+
+=== Image 4 (Will it leak in my bag) ===
+Headline: Leakproof When Locked.
+Line: Three steps before it goes in your bag.
+Steps:
+  - 1. Close the cover
+  - 2. Flip the loop down
+  - 3. Carry
+Small: The carry loop doubles as a lock to help prevent accidental opening.
+
+=== Image 5 (Will it fit my cup holder and bag pocket) ===
+Headline: 3.24 in Wide. Measure Your Cup Holder.
+Line: Check your cup holder and bag pocket first.
+Labels:
+  - Width: 3.24 in
+  - Height: 10.68 in
+  - Weight: 13.6 oz
+  - Capacity: 24 fl oz
+Small: Measure the opening before you buy.
+
+=== Image 6 (How long does it stay cold) ===
+Headline: Cold for Up to 24 Hours.
+Line: Triple-wall insulated. Cold drinks only.
+Icons:
+  - Triple-wall insulated
+  - Stainless steel
+  - Wide opening for ice
+Small: Not intended for hot liquids.
+
+=== Image 7 (Which size should I pick) ===
+Headline: Pick Your Size.
+Line: Choose the capacity that fits your day.
+Labels:
+  - 19 oz
+  - 24 oz
+  - 32 oz
+  - 40 oz
+Small: This listing: 24 fl oz.
+
+=== Image 8 (How do I clean it) ===
+Headline: Lid in the Dishwasher. Cup by Hand.
+Line: The wide opening makes handwashing easy.
+Icons:
+  - Lid: dishwasher safe
+  - Cup: handwash
+  - Wide opening
+Small: Lid is dishwasher safe. Handwash the cup.
+
+=== A+ Module 1 (Hero banner), Change ===
+Headline: Cold Water, Two Ways.
+Line: Sip or swig from a lid that locks shut.
+Small: Owala FreeSip 24 oz. Triple-wall insulated stainless steel.
+
+=== A+ Module 2 (Three core features), Keep ===
+Headline: Built Around the FreeSip Spout.
+Line: Three reasons it goes everywhere with you.
+Cards:
+  - Two Ways to Sip: Sip upright through the built-in straw or tilt to swig.
+  - Triple-Wall Insulated: Triple-wall insulated stainless steel.
+  - Cold for Up to 24 Hours: Keeps drinks cold throughout the day.
+Small: Not intended for hot liquids.
+
+=== A+ Module 3 (Where it goes), Change ===
+Headline: Car. Bike Ride. Backpack.
+Line: The carry loop makes it easy to take on the go.
+Cards:
+  - In the car: Sip upright through the straw.
+  - On a bike ride: Tilt to swig at every stop.
+  - In your backpack: Lock the loop and go.
+Small: Lock the loop before you pack it.
+
+=== A+ Module 4 (How the lid works), Change ===
+Headline: Open. Close. Lock.
+Line: One lid, three simple moves.
+Steps:
+  - 1. Press the button to open.
+  - 2. Close the cover.
+  - 3. Flip the loop down to lock.
+Small: Leakproof when locked. The carry loop helps prevent accidental opening.
+
+=== A+ Module 5 (Size chart), Change ===
+Headline: Find Your Size.
+Line: This listing is the 24 oz.
+Rows:
+  - Capacity: 19 oz, 24 oz, 32 oz, 40 oz
+  - 24 oz width: 3.24 in
+  - 24 oz height: 10.68 in
+  - 24 oz weight: 13.6 oz
+Small: Measure your cup holder before you buy.
+
+=== A+ Module 6 (Good to know), New ===
+Headline: Good to Know.
+Line: Four plain answers.
+Cards:
+  - Is there a warranty? Yes. Manufacturer's limited lifetime warranty.
+  - What is it made without? Made without BPA, lead, or phthalates.
+  - How do I clean it? Lid is dishwasher safe. Handwash the cup.
+  - Can I use it for hot drinks? No. Not intended for hot liquids.
+Small: Manufacturer's limited lifetime warranty.
